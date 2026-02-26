@@ -84,7 +84,8 @@ class EhrService {
   Future<Map<String, dynamic>> getEhrBySubject(String subjectId) async {
     try {
       final url = Uri.parse(
-          ApiConfig.getUrl(ApiConfig.ehrBySubject(subjectId)) + '?namespace=hospital');
+          ApiConfig.getUrl(ApiConfig.ehrBySubject(subjectId)) +
+              '?namespace=hospital');
       final response = await http.get(url, headers: _headers);
 
       if (response.statusCode == 200) {

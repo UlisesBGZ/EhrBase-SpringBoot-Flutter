@@ -34,14 +34,14 @@ class AuthProvider with ChangeNotifier {
       if (savedToken != null && savedUserJson != null) {
         // Validate saved token
         final result = await _authService.validateToken(savedToken);
-        
+
         if (result['success'] == true && result['valid'] == true) {
           _token = savedToken;
           // Parse saved user data
           final userData = Map<String, dynamic>.from(
-            // Simple JSON parsing - in production use proper JSON parsing
-            {} // You'd parse savedUserJson here
-          );
+              // Simple JSON parsing - in production use proper JSON parsing
+              {} // You'd parse savedUserJson here
+              );
           _isAuthenticated = true;
         } else {
           // Token expired, clear storage

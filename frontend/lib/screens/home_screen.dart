@@ -176,7 +176,8 @@ class HomeScreen extends StatelessWidget {
                     color: Colors.red,
                     onTap: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('User management feature')),
+                        const SnackBar(
+                            content: Text('User management feature')),
                       );
                     },
                   ),
