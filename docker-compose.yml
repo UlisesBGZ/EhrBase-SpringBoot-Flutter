@@ -1,0 +1,104 @@
+version: '3.8'
+
+services:
+  # PostgreSQL para autenticación (separada de EHRBase)
+  auth-postgres:
+    image: postgres:16-alpine
+    container_name: ehrbase-auth-postgres
+    environment:
+      POSTGRES_DB: hospital_auth
+      POSTGRES_USER: hospital_user
+      POSTGRES_PASSWORD: hospital_pass
+    ports:
+      - "5433:5432"
+    volumes:
+      - auth_postgres_data:/var/lib/postgresql/data
+    networks:
+      - ehrbase-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hospital_user -d hospital_auth"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # PostgreSQL para EHRBase
+  ehrbase-postgres:
+    image: postgres:16-alpine
+    container_name: ehrbase-postgres
+    environment:
+      POSTGRES_DB: ehrbase
+      POSTGRES_USER: ehrbase
+      POSTGRES_PASSWORD: ehrbase
+    ports:
+      - "5432:5432"
+    volumes:
+      - ehrbase_postgres_data:/var/lib/postgresql/data
+    networks:
+      - ehrbase-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ehrbase -d ehrbase"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # EHRBase Server (openEHR)
+  ehrbase:
+    image: ehrbase/ehrbase:2.5.0
+    container_name: ehrbase-server
+    environment:
+      # Database configuration
+      SPRING_DATASOURCE_URL: jdbc:postgresql://ehrbase-postgres:5432/ehrbase
+      SPRING_DATASOURCE_USERNAME: ehrbase
+      SPRING_DATASOURCE_PASSWORD: ehrbase
+      
+      # Server configuration
+      SERVER_PORT: 8080
+      SERVER_NODENAME: ehrbase.local
+      
+      # Security configuration (BASIC auth for development)
+      SECURITY_AUTHTYPE: BASIC
+      SECURITY_AUTHUSER: ehrbase-user
+      SECURITY_AUTHPASSWORD: ehrbase-password
+      SECURITY_AUTHADMINUSER: ehrbase-admin
+      SECURITY_AUTHADMINPASSWORD: ehrbase-admin-password
+      
+      # Admin API
+      ADMIN_API_ACTIVE: true
+      
+      # System configuration
+      SYSTEM_NAME: EHRBase Hospital System
+      SYSTEM_LANGUAGE: en
+      SYSTEM_ALLOW_TEMPLATE_OVERWRITE: true
+      
+      # CORS configuration
+      WEB_CORS_ALLOWEDORIGINPATTERNS: "*"
+      WEB_CORS_ALLOWEDMETHODS: GET,POST,PUT,DELETE,OPTIONS,PATCH
+      WEB_CORS_ALLOWEDHEADERS: "*"
+      WEB_CORS_ALLOWCREDENTIALS: true
+      
+    ports:
+      - "8080:8080"
+    networks:
+      - ehrbase-network
+    depends_on:
+      ehrbase-postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/ehrbase/rest/openehr/v1/ehr"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+networks:
+  ehrbase-network:
+    driver: bridge
+
+volumes:
+  auth_postgres_data:
+    driver: local
+  ehrbase_postgres_data:
+    driver: local
