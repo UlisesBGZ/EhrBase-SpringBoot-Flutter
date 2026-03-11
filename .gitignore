@@ -4,11 +4,11 @@
 
 # ===== BACKEND (Spring Boot + Maven) =====
 backend/target/
-backend/.mvn/
-backend/mvnw
-backend/mvnw.cmd
-backend/.mvn/wrapper/maven-wrapper.jar
-backend/.mvn/wrapper/maven-wrapper.properties
+
+# Keep Maven Wrapper files (needed for building)
+# backend/.mvn/ - REMOVED, now tracked
+# backend/mvnw - REMOVED, now tracked
+# backend/mvnw.cmd - REMOVED, now tracked
 
 # Compiled class files
 *.class
