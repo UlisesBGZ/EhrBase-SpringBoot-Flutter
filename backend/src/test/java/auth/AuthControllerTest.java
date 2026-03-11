@@ -244,7 +244,7 @@ class AuthControllerTest {
         SignupRequest signupRequest = new SignupRequest(
             "adminuser",
             "admin@hospital.com",
-            "Admin123!",
+            "admin123",
             "Admin",
             "User",
             User.Role.ADMIN

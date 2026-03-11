@@ -62,6 +62,9 @@ public class SecurityConfig {
                 // EHR endpoints require authentication
                 .requestMatchers("/ehr/**").authenticated()
                 
+                // Composition endpoints require authentication
+                .requestMatchers("/composition/**").authenticated()
+                
                 // All other requests require authentication
                 .anyRequest().authenticated()
             )

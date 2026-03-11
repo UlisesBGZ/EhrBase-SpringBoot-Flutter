@@ -7,7 +7,7 @@ import '../models/user.dart';
 /// Handles HTTP requests for authentication endpoints
 class AuthService {
   /// Login user
-  /// Returns a map with user data and token on success
+  /// Returns a map with user data, access token, and refresh token on success
   Future<Map<String, dynamic>> login(String username, String password) async {
     try {
       final url = Uri.parse(ApiConfig.getUrl(ApiConfig.authLogin));
@@ -26,6 +26,7 @@ class AuthService {
           'success': true,
           'user': User.fromJson(data),
           'token': data['token'],
+          'refreshToken': data['refreshToken'],
           'message': 'Login successful',
         };
       } else {

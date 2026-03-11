@@ -1,23 +1,23 @@
 package com.hospital.ehrbase.config;
 
-import com.nedap.archie.rm.datavalues.DvText;
 import org.ehrbase.openehr.sdk.client.openehrclient.OpenEhrClient;
 import org.ehrbase.openehr.sdk.client.openehrclient.OpenEhrClientConfig;
 import org.ehrbase.openehr.sdk.client.openehrclient.defaultrestclient.DefaultRestClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.client.RestTemplate;
 
 import java.net.URI;
 import java.net.URISyntaxException;
 
 /**
- * Configuration for EHRBase OpenEHR client
+ * Configuration for EHRBase REST client
  * 
  * Configures connection to EHRBase server with:
  * - Base URL
- * - Authentication (BASIC)
- * - REST endpoints
+ * - RestTemplate for direct REST API calls
+ * - OpenEhrClient for compositions (SDK)
  * 
  * @author Ulises BGZ
  */
@@ -34,20 +34,22 @@ public class EhrbaseConfig {
     private String password;
 
     /**
-     * Create OpenEHR client bean
-     * This client is used to interact with EHRBase server
+     * Create RestTemplate bean for making direct REST API calls to EHRBase
+     * Used for EHR creation to have full control over request format
+     */
+    @Bean
+    public RestTemplate restTemplate() {
+        return new RestTemplate();
+    }
+    
+    /**
+     * Create OpenEHR client bean (for composition operations)
+     * This client uses the SDK for complex composition handling
      */
     @Bean
     public OpenEhrClient openEhrClient() throws URISyntaxException {
-        // Create configuration
         OpenEhrClientConfig config = new OpenEhrClientConfig(new URI(ehrbaseUrl));
-        
-        // Create and return client with BASIC authentication
         DefaultRestClient client = new DefaultRestClient(config);
-        
-        // Note: For production, implement proper authentication mechanism
-        // The DefaultRestClient will use the credentials configured in EHRBase
-        
         return client;
     }
 

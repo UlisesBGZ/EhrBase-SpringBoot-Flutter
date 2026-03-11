@@ -1,33 +1,45 @@
 /// EHR (Electronic Health Record) model
 class Ehr {
-  final String? ehrId;
-  final String? subjectId;
-  final String? subjectNamespace;
-  final String? timeCreated;
+  final String ehrId;
+  final String subjectId;
+  final String subjectNamespace;
+  final DateTime timeCreated;
   final String? systemId;
-  final String? status;
+  final String status;
   final String? message;
 
   Ehr({
-    this.ehrId,
-    this.subjectId,
-    this.subjectNamespace,
-    this.timeCreated,
+    required this.ehrId,
+    required this.subjectId,
+    required this.subjectNamespace,
+    required this.timeCreated,
     this.systemId,
-    this.status,
+    required this.status,
     this.message,
   });
 
   /// Create EHR from JSON
   factory Ehr.fromJson(Map<String, dynamic> json) {
+    // Parse timeCreated - can be ISO string or OffsetDateTime string
+    DateTime parsedTime;
+    try {
+      if (json['timeCreated'] != null) {
+        parsedTime = DateTime.parse(json['timeCreated'].toString());
+      } else {
+        parsedTime = DateTime.now();
+      }
+    } catch (e) {
+      parsedTime = DateTime.now();
+    }
+
     return Ehr(
-      ehrId: json['ehrId'],
-      subjectId: json['subjectId'],
-      subjectNamespace: json['subjectNamespace'],
-      timeCreated: json['timeCreated'],
-      systemId: json['systemId'],
-      status: json['status'],
-      message: json['message'],
+      ehrId: json['ehrId']?.toString() ?? '',
+      subjectId: json['subjectId']?.toString() ?? '',
+      subjectNamespace: json['subjectNamespace']?.toString() ?? 'hospital',
+      timeCreated: parsedTime,
+      systemId: json['systemId']?.toString(),
+      status: json['status']?.toString() ?? 'pending',
+      message: json['message']?.toString(),
     );
   }
 
@@ -37,7 +49,7 @@ class Ehr {
       'ehrId': ehrId,
       'subjectId': subjectId,
       'subjectNamespace': subjectNamespace,
-      'timeCreated': timeCreated,
+      'timeCreated': timeCreated.toIso8601String(),
       'systemId': systemId,
       'status': status,
       'message': message,
@@ -45,7 +57,7 @@ class Ehr {
   }
 
   /// Check if EHR is valid
-  bool get isValid => ehrId != null && status == 'success';
+  bool get isValid => ehrId.isNotEmpty && status == 'success';
 
   @override
   String toString() {

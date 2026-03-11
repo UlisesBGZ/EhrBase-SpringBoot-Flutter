@@ -23,12 +23,13 @@ public class AuthResponse {
     private String lastName;
     private User.Role role;
     private String token;
+    private String refreshToken;
     private String message;
 
     /**
-     * Constructor for successful authentication
+     * Constructor for successful authentication with refresh token
      */
-    public AuthResponse(User user, String token) {
+    public AuthResponse(User user, String token, String refreshToken) {
         this.id = user.getId();
         this.username = user.getUsername();
         this.email = user.getEmail();
@@ -36,7 +37,15 @@ public class AuthResponse {
         this.lastName = user.getLastName();
         this.role = user.getRole();
         this.token = token;
+        this.refreshToken = refreshToken;
         this.message = "Authentication successful";
+    }
+
+    /**
+     * Constructor for successful authentication (backward compatibility)
+     */
+    public AuthResponse(User user, String token) {
+        this(user, token, null);
     }
 
     /**

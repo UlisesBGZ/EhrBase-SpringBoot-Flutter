@@ -18,7 +18,7 @@ import java.util.UUID;
 public class EhrDTO {
 
     private UUID ehrId;
-    private UUID subjectId;
+    private String subjectId;
     private String subjectNamespace;
     private OffsetDateTime timeCreated;
     private String systemId;
@@ -28,7 +28,7 @@ public class EhrDTO {
     /**
      * Constructor for success response
      */
-    public EhrDTO(UUID ehrId, UUID subjectId, OffsetDateTime timeCreated) {
+    public EhrDTO(UUID ehrId, String subjectId, OffsetDateTime timeCreated) {
         this.ehrId = ehrId;
         this.subjectId = subjectId;
         this.timeCreated = timeCreated;

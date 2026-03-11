@@ -10,6 +10,7 @@ class AuthProvider with ChangeNotifier {
 
   User? _currentUser;
   String? _token;
+  String? _refreshToken;
   bool _isAuthenticated = false;
   bool _isLoading = false;
   String? _errorMessage;
@@ -17,6 +18,7 @@ class AuthProvider with ChangeNotifier {
   // Getters
   User? get currentUser => _currentUser;
   String? get token => _token;
+  String? get refreshToken => _refreshToken;
   bool get isAuthenticated => _isAuthenticated;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
@@ -37,11 +39,7 @@ class AuthProvider with ChangeNotifier {
 
         if (result['success'] == true && result['valid'] == true) {
           _token = savedToken;
-          // Parse saved user data
-          final userData = Map<String, dynamic>.from(
-              // Simple JSON parsing - in production use proper JSON parsing
-              {} // You'd parse savedUserJson here
-              );
+          // Parse saved user data if needed in the future
           _isAuthenticated = true;
         } else {
           // Token expired, clear storage
@@ -68,6 +66,7 @@ class AuthProvider with ChangeNotifier {
       if (result['success'] == true) {
         _currentUser = result['user'];
         _token = result['token'];
+        _refreshToken = result['refreshToken'];
         _isAuthenticated = true;
 
         // Save to local storage
@@ -155,6 +154,9 @@ class AuthProvider with ChangeNotifier {
       if (_token != null) {
         await prefs.setString('token', _token!);
       }
+      if (_refreshToken != null) {
+        await prefs.setString('refreshToken', _refreshToken!);
+      }
       if (_currentUser != null) {
         await prefs.setString('user', _currentUser.toString());
       }
@@ -168,6 +170,7 @@ class AuthProvider with ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('token');
+      await prefs.remove('refreshToken');
       await prefs.remove('user');
     } catch (e) {
       _errorMessage = 'Failed to clear auth data: ${e.toString()}';

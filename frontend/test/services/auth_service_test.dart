@@ -1,11 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ehrbase_hospital_frontend/services/auth_service.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
-import 'dart:convert';
 
 /// Tests for AuthService
-/// 
+///
 /// Tests all authentication endpoints:
 /// - login
 /// - signup
@@ -154,8 +151,7 @@ void main() {
 
       expect(result['success'], equals(true),
           reason: 'Validation should succeed with valid token');
-      expect(result['valid'], equals(true),
-          reason: 'Token should be valid');
+      expect(result['valid'], equals(true), reason: 'Token should be valid');
     });
 
     /// Test 10: Validate invalid token
@@ -164,8 +160,7 @@ void main() {
 
       expect(result['success'], equals(false),
           reason: 'Validation should fail with invalid token');
-      expect(result['valid'], equals(false),
-          reason: 'Token should be invalid');
+      expect(result['valid'], equals(false), reason: 'Token should be invalid');
     });
 
     /// Test 11: Validate empty token

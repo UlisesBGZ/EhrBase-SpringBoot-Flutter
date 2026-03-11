@@ -4,8 +4,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.UUID;
-
 /**
  * DTO for creating a new EHR
  * 
@@ -16,13 +14,13 @@ import java.util.UUID;
 @AllArgsConstructor
 public class CreateEhrRequest {
 
-    private UUID subjectId;
+    private String subjectId;
     private String subjectNamespace;
 
     /**
      * Constructor with just subject ID
      */
-    public CreateEhrRequest(UUID subjectId) {
+    public CreateEhrRequest(String subjectId) {
         this.subjectId = subjectId;
         this.subjectNamespace = "hospital";
     }

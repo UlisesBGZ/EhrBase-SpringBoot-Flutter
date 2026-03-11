@@ -1,6 +1,11 @@
 # ========================================
 # EHRBase Hospital System - Application Configuration
 # ========================================
+#
+# Environment Variables:
+# Copy .env.example to .env and configure your values
+# All sensitive data should be in environment variables
+# ========================================
 
 spring:
   application:
@@ -8,15 +13,15 @@ spring:
 
   # Database Configuration (Auth)
   datasource:
-    url: jdbc:postgresql://localhost:5433/hospital_auth
-    username: hospital_user
-    password: hospital_pass
-    driver-class-name: org.postgresql.Driver
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/hospital_auth}
+    username: ${DB_USERNAME:hospital_user}
+    password: ${DB_PASSWORD:hospital_pass}
+    driver-class-name: ${DB_DRIVER:org.postgresql.Driver}
     hikari:
-      maximum-pool-size: 10
-      minimum-idle: 5
-      connection-timeout: 20000
-      idle-timeout: 300000
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:10}
+      minimum-idle: ${DB_POOL_MIN_IDLE:5}
+      connection-timeout: ${DB_POOL_TIMEOUT:20000}
+      idle-timeout: ${DB_POOL_IDLE_TIMEOUT:300000}
 
   # JPA Configuration
   jpa:
@@ -38,41 +43,42 @@ spring:
 
 # Server Configuration
 server:
-  port: 8081
+  port: ${SERVER_PORT:8081}
   servlet:
-    context-path: /api
+    context-path: ${SERVER_CONTEXT_PATH:/api}
   error:
-    include-message: always
-    include-binding-errors: always
-    include-stacktrace: on_param
+    include-message: ${SERVER_ERROR_INCLUDE_MESSAGE:always}
+    include-binding-errors: ${SERVER_ERROR_INCLUDE_BINDING_ERRORS:always}
+    include-stacktrace: ${SERVER_ERROR_INCLUDE_STACKTRACE:on_param}
 
 # EHRBase Configuration
 ehrbase:
-  url: http://localhost:8080/ehrbase
+  url: ${EHRBASE_URL:http://localhost:8080/ehrbase}
   rest:
-    openehr: /rest/openehr/v1
-    admin: /rest/admin
+    openehr: ${EHRBASE_REST_OPENEHR:/rest/openehr/v1}
+    admin: ${EHRBASE_REST_ADMIN:/rest/admin}
   auth:
     type: BASIC
-    username: ehrbase-user
-    password: ehrbase-password
+    username: ${EHRBASE_USERNAME:ehrbase-user}
+    password: ${EHRBASE_PASSWORD:ehrbase-password}
 
 # JWT Configuration
 jwt:
-  secret: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
-  expiration: 86400000  # 24 hours in milliseconds
-  header: Authorization
-  prefix: Bearer
+  secret: ${JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+  expiration: ${JWT_ACCESS_TOKEN_EXPIRATION:900000}  # Access token: 15 minutes
+  refresh-token-expiration: ${JWT_REFRESH_TOKEN_EXPIRATION:604800000}  # Refresh token: 7 days
+  header: ${JWT_HEADER:Authorization}
+  prefix: ${JWT_PREFIX:Bearer}
 
 # Logging
 logging:
   level:
-    root: INFO
-    com.hospital.ehrbase: DEBUG
-    org.springframework.web: DEBUG
-    org.springframework.security: DEBUG
-    org.hibernate.SQL: DEBUG
-    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+    root: ${LOGGING_LEVEL_ROOT:INFO}
+    com.hospital.ehrbase: ${LOGGING_LEVEL_APP:DEBUG}
+    org.springframework.web: ${LOGGING_LEVEL_SPRING_WEB:DEBUG}
+    org.springframework.security: ${LOGGING_LEVEL_SPRING_SECURITY:DEBUG}
+    org.hibernate.SQL: ${LOGGING_LEVEL_HIBERNATE_SQL:DEBUG}
+    org.hibernate.type.descriptor.sql.BasicBinder: ${LOGGING_LEVEL_HIBERNATE_BINDER:TRACE}
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
     file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
@@ -82,26 +88,15 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include: ${MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE:health,info,metrics}
   endpoint:
     health:
-      show-details: when-authorized
+      show-details: ${MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS:when-authorized}
 
 # CORS Configuration
 cors:
-  allowed-origins:
-    - http://localhost:3000
-    - http://localhost:8081
-    - http://localhost:*
-    - http://192.168.*:*
-  allowed-methods:
-    - GET
-    - POST
-    - PUT
-    - DELETE
-    - OPTIONS
-    - PATCH
-  allowed-headers:
-    - "*"
-  allow-credentials: true
-  max-age: 3600
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:8081,http://localhost:4200,http://192.168.1.100:8081,http://127.0.0.1:8081}
+  allowed-methods: ${CORS_ALLOWED_METHODS:GET,POST,PUT,DELETE,OPTIONS,PATCH}
+  allowed-headers: ${CORS_ALLOWED_HEADERS:*}
+  allow-credentials: ${CORS_ALLOW_CREDENTIALS:true}
+  max-age: ${CORS_MAX_AGE:3600}

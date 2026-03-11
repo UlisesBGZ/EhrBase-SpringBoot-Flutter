@@ -11,6 +11,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -42,7 +44,6 @@ public class EhrController {
      * @return EhrDTO with created EHR information
      */
     @PostMapping("/create")
-    @PreAuthorize("hasAnyRole('DOCTOR', 'NURSE', 'ADMIN')")
     public ResponseEntity<?> createEhr(@Valid @RequestBody CreateEhrRequest request) {
         try {
             EhrDTO response = ehrService.createEhr(request);
@@ -61,6 +62,28 @@ public class EhrController {
             return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(new EhrDTO("Failed to create EHR: " + e.getMessage()));
+        }
+    }
+
+    /**
+     * Get all EHRs
+     * GET /ehr/all
+     * 
+     * @return List of EhrDTO with all EHRs
+     */
+    @GetMapping("/all")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<?> getAllEhrs() {
+        try {
+            List<EhrDTO> ehrs = ehrService.getAllEhrs();
+            return ResponseEntity.ok(ehrs);
+        } catch (Exception e) {
+            return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Map.of(
+                    "status", "error",
+                    "message", "Failed to retrieve EHRs: " + e.getMessage()
+                ));
         }
     }
 
@@ -181,6 +204,47 @@ public class EhrController {
             return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(new CompositionDTO("Failed to retrieve composition: " + e.getMessage()));
+        }
+    }
+
+    /**
+     * Delete an EHR (for testing/development only)
+     * DELETE /ehr/{ehrId}
+     * 
+     * WARNING: In production, EHRs should NEVER be deleted (medical records are permanent)
+     * This endpoint is only for development/testing purposes
+     * 
+     * @param ehrId EHR UUID to delete
+     * @return Success message
+     */
+    @DeleteMapping("/{ehrId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> deleteEhr(@PathVariable UUID ehrId) {
+        try {
+            boolean deleted = ehrService.deleteEhr(ehrId);
+            
+            if (deleted) {
+                return ResponseEntity.ok(Map.of(
+                    "success", true,
+                    "message", "EHR deleted successfully",
+                    "ehrId", ehrId.toString()
+                ));
+            } else {
+                return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body(Map.of(
+                        "success", false,
+                        "message", "EHR not found or could not be deleted"
+                    ));
+            }
+            
+        } catch (Exception e) {
+            return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Map.of(
+                    "success", false,
+                    "message", "Failed to delete EHR: " + e.getMessage()
+                ));
         }
     }
 

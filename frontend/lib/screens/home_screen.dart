@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
+import 'create_ehr_screen.dart';
+import 'ehr_list_screen.dart';
 
 /// Home screen (Dashboard)
 class HomeScreen extends StatelessWidget {
@@ -141,8 +143,10 @@ class HomeScreen extends StatelessWidget {
                   subtitle: 'New patient record',
                   color: Colors.blue,
                   onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Create EHR feature')),
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const CreateEhrScreen(),
+                      ),
                     );
                   },
                 ),
@@ -152,8 +156,10 @@ class HomeScreen extends StatelessWidget {
                   subtitle: 'Browse records',
                   color: Colors.green,
                   onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('View EHRs feature')),
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const EhrListScreen(),
+                      ),
                     );
                   },
                 ),
@@ -164,7 +170,8 @@ class HomeScreen extends StatelessWidget {
                   color: Colors.orange,
                   onTap: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Compositions feature')),
+                      const SnackBar(
+                          content: Text('Compositions feature coming soon')),
                     );
                   },
                 ),
@@ -177,7 +184,8 @@ class HomeScreen extends StatelessWidget {
                     onTap: () {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                            content: Text('User management feature')),
+                            content:
+                                Text('User management feature coming soon')),
                       );
                     },
                   ),

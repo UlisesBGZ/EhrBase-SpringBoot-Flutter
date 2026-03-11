@@ -3,6 +3,7 @@ package com.hospital.ehrbase.auth.service;
 import com.hospital.ehrbase.auth.dto.AuthResponse;
 import com.hospital.ehrbase.auth.dto.LoginRequest;
 import com.hospital.ehrbase.auth.dto.SignupRequest;
+import com.hospital.ehrbase.auth.model.RefreshToken;
 import com.hospital.ehrbase.auth.model.User;
 import com.hospital.ehrbase.auth.repository.UserRepository;
 import com.hospital.ehrbase.auth.security.JwtUtil;
@@ -34,6 +35,9 @@ public class AuthService {
 
     @Autowired
     private AuthenticationManager authenticationManager;
+
+    @Autowired
+    private RefreshTokenService refreshTokenService;
 
     /**
      * User login
@@ -131,5 +135,49 @@ public class AuthService {
     public AuthResponse createAdmin(SignupRequest request) {
         request.setRole(User.Role.ADMIN);
         return signup(request);
+    }
+
+    /**
+     * User login with refresh token
+     * @param request Login credentials
+     * @param ipAddress Client IP address
+     * @param userAgent User agent string
+     * @return AuthResponse with access token, refresh token, and user info
+     * @throws RuntimeException if authentication fails
+     */
+    public AuthResponse loginWithRefreshToken(LoginRequest request, String ipAddress, String userAgent) {
+        try {
+            // Authenticate user
+            Authentication authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                    request.getUsername(),
+                    request.getPassword()
+                )
+            );
+
+            // Get user from database
+            User user = userRepository.findByUsername(request.getUsername())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+            // Generate JWT access token
+            String accessToken = jwtUtil.generateToken(user.getUsername(), user.getRole().name());
+            
+            // Generate refresh token
+            RefreshToken refreshToken = refreshTokenService.createRefreshToken(user, ipAddress, userAgent);
+
+            return new AuthResponse(user, accessToken, refreshToken.getToken());
+
+        } catch (AuthenticationException e) {
+            throw new RuntimeException("Invalid username or password");
+        }
+    }
+
+    /**
+     * Generate new access token for a user
+     * @param user User entity
+     * @return JWT access token
+     */
+    public String generateTokenForUser(User user) {
+        return jwtUtil.generateToken(user.getUsername(), user.getRole().name());
     }
 }
